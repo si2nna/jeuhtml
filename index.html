@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Park Je-woo | OUN Entertainment</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-color: #000000;
+            --secondary-color: #1a1a1a;
+            --accent-color: #c5a059; /* 골드 포인트 */
+            --text-color: #f0f0f0;
+            --muted-text: #a0a0a0;
+            --warning-color: #ff6b6b;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-user-select: none; /* 드래그 방지 */
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: var(--primary-color);
+            color: var(--text-color);
+            overflow-x: hidden;
+        }
+
+        /* 로딩 화면 */
+        #loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #000;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 1s ease-out;
+        }
+
+        .loader-text {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            color: var(--accent-color);
+            margin-bottom: 20px;
+            letter-spacing: 5px;
+            animation: pulse 2s infinite;
+        }
+
+        .loader-spinner {
+            width: 40px;
+            height: 40px;
+            border: 2px solid var(--secondary-color);
+            border-top: 2px solid var(--accent-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes pulse { 0% { opacity: 0.5; } 50% { opacity: 1; } 100% { opacity: 0.5; } }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* 네비게이션 헤더 */
+        header {
+            padding: 20px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(0,0,0,0.8);
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 100;
+            backdrop-filter: blur(5px);
+            border-bottom: 1px solid #333;
+        }
+
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--accent-color);
+            letter-spacing: 2px;
+            cursor: pointer;
+        }
+
+        .menu-icon {
+            color: var(--accent-color);
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+        .menu-icon:hover { transform: scale(1.1); }
+
+        /* 풀스크린 네비게이션 오버레이 */
+        #nav-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.95);
+            z-index: 200;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+        }
+
+        #nav-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .nav-link {
+            font-family: 'Playfair Display', serif;
+            color: #fff;
+            font-size: 2rem;
+            text-decoration: none;
+            margin: 15px 0;
+            transition: color 0.3s;
+            position: relative;
+        }
+
+        .nav-link:hover {
+            color: var(--accent-color);
+        }
+
+        .nav-close {
+            position: absolute;
+            top: 30px;
+            right: 50px;
+            font-size: 3rem;
+            color: #fff;
+            cursor: pointer;
+        }
+
+        /* 메인 프로필 섹션 */
+        .hero {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(to right, #000 40%, transparent), url('https://raw.githubusercontent.com/si2nna/jeu/refs/heads/main/1.png') no-repeat center center/cover;
+            position: relative;
+        }
+
+        .hero-content {
+            width: 80%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            z-index: 1;
+        }
+
+        .hero-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 4rem;
+            line-height: 1.2;
+            margin-bottom: 20px;
+        }
+
+        .hero-title span {
+            color: var(--accent-color);
+            display: block;
+            font-size: 1.5rem;
+            letter-spacing: 10px;
+            margin-bottom: 10px;
+        }
+
+        .hero-info {
+            font-size: 1.1rem;
+            color: var(--muted-text);
+            max-width: 600px;
+            line-height: 1.8;
+            border-left: 3px solid var(--accent-color);
+            padding-left: 20px;
+        }
+
+        /* 공통 섹션 스타일 */
+        .section {
+            padding: 80px 10%;
+            border-bottom: 1px solid #222;
+        }
+
+        .section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            margin-bottom: 50px;
+            text-align: center;
+            color: var(--accent-color);
+        }
+
+        /* 프로필 상세 */
+        .profile-detail {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 50px;
+            background: var(--secondary-color);
+            padding: 50px;
+            border-radius: 10px;
+        }
+
+        .detail-item strong {
+            display: block;
+            color: var(--accent-color);
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+        }
+
+        .detail-item p {
+            color: #ccc;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        /* 테마곡 섹션 */
+        .theme-song {
+            background: url('https://raw.githubusercontent.com/si2nna/jeu/refs/heads/main/k.png') no-repeat center center/cover;
+            background-attachment: fixed;
+            position: relative;
+            text-align: center;
+            padding: 100px 0;
+        }
+
+        .theme-overlay {
+            background: rgba(0,0,0,0.85);
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+        }
+
+        .theme-content {
+            position: relative;
+            z-index: 2;
+            width: 80%;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .music-player {
+            border: 1px solid var(--accent-color);
+            padding: 20px;
+            box-shadow: 0 0 20px rgba(197, 160, 89, 0.2);
+            background: #000;
+        }
+
+        iframe {
+            width: 100%;
+            aspect-ratio: 16/9;
+            border: none;
+        }
+
+        /* 갤러리 */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .gallery-item {
+            position: relative;
+            overflow: hidden;
+            aspect-ratio: 1;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: transform 0.3s ease;
+            background-color: #222;
+        }
+
+        .gallery-item:hover {
+            transform: scale(1.02);
+            z-index: 2;
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: filter 0.3s;
+        }
+
+        /* 19금 이미지 처리 */
+        .restricted img { filter: blur(15px) grayscale(100%); }
+        .restricted::after {
+            content: "19+ RESTRICTED";
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            color: #ff4444; font-weight: bold;
+            border: 2px solid #ff4444;
+            padding: 5px 10px; font-size: 0.8rem;
+            background: rgba(0,0,0,0.7);
+            pointer-events: none;
+        }
+
+        /* 배경 이미지 캡션 */
+        .bg-caption {
+            position: absolute;
+            bottom: 0; left: 0; width: 100%;
+            background: rgba(0,0,0,0.7);
+            color: #fff; font-size: 0.8rem;
+            padding: 5px; text-align: center;
+            opacity: 0; transition: opacity 0.3s;
+        }
+        .gallery-item:hover .bg-caption { opacity: 1; }
+
+        /* 가이드 & FAQ 스타일 */
+        .guide-box {
+            background: var(--secondary-color);
+            padding: 30px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+
+        .guide-box h3 {
+            color: var(--accent-color);
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+            border-bottom: 1px solid #333;
+            padding-bottom: 10px;
+        }
+
+        .command-list {
+            list-style: none;
+        }
+
+        .command-list li {
+            margin-bottom: 10px;
+            line-height: 1.6;
+        }
+
+        .cmd {
+            color: var(--accent-color);
+            font-weight: bold;
+            font-family: monospace;
+            background: rgba(197, 160, 89, 0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+            margin-right: 8px;
+        }
+
+        .warning-box {
+            border: 1px solid var(--warning-color);
+            background: rgba(255, 107, 107, 0.05);
+            padding: 20px;
+            border-radius: 5px;
+            margin-top: 20px;
+            font-size: 0.95rem;
+            color: #ffdddd;
+        }
+
+        .faq-item {
+            margin-bottom: 25px;
+            padding-bottom: 25px;
+            border-bottom: 1px solid #333;
+        }
+        .faq-item:last-child { border-bottom: none; }
+
+        .faq-q {
+            color: var(--accent-color);
+            font-weight: bold;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: flex-start;
+        }
+        .faq-q::before { content: 'Q.'; margin-right: 10px; }
+
+        .faq-a {
+            color: #ccc;
+            line-height: 1.6;
+            padding-left: 25px;
+            position: relative;
+        }
+        .faq-a::before { 
+            content: 'A.'; 
+            position: absolute; 
+            left: 0; 
+            top: 0; 
+            color: var(--muted-text); 
+        }
+
+        .kakao-link {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 10px 20px;
+            background-color: #ffe812;
+            color: #3c1e1e;
+            text-decoration: none;
+            font-weight: bold;
+            border-radius: 4px;
+            transition: opacity 0.3s;
+        }
+        .kakao-link:hover { opacity: 0.8; }
+
+        /* 라이트박스 */
+        #lightbox {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.95); z-index: 1000;
+            display: none; justify-content: center; align-items: center; flex-direction: column;
+        }
+        #lightbox img {
+            max-width: 90%; max-height: 80vh;
+            border: 2px solid var(--accent-color);
+            box-shadow: 0 0 30px rgba(0,0,0,0.8);
+        }
+        #lightbox p { margin-top: 15px; color: var(--accent-color); font-size: 1.2rem; }
+        .close-btn {
+            position: absolute; top: 30px; right: 40px;
+            color: #fff; font-size: 3rem; cursor: pointer;
+        }
+        .close-btn:hover { color: var(--accent-color); }
+
+        /* 푸터 */
+        footer {
+            background-color: #000; padding: 40px; text-align: center;
+            border-top: 1px solid #333; color: var(--muted-text); font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .hero-title { font-size: 2.5rem; }
+            .profile-detail { grid-template-columns: 1fr; }
+            .section { padding: 60px 5%; }
+            .nav-link { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="loader">
+        <div class="loader-text">OUN ENTERTAINMENT</div>
+        <div class="loader-spinner"></div>
+    </div>
+
+    <div id="nav-overlay">
+        <span class="nav-close" onclick="toggleNav()">&times;</span>
+        <a href="#hero" class="nav-link" onclick="toggleNav()">HOME</a>
+        <a href="#about" class="nav-link" onclick="toggleNav()">PROFILE</a>
+        <a href="#theme" class="nav-link" onclick="toggleNav()">OFFICIAL THEME</a>
+        <a href="#gallery" class="nav-link" onclick="toggleNav()">GALLERY</a>
+        <a href="#locations" class="nav-link" onclick="toggleNav()">LOCATIONS</a>
+        <a href="#guide" class="nav-link" onclick="toggleNav()">SYSTEM GUIDE</a>
+        <a href="#faq" class="nav-link" onclick="toggleNav()">FAQ</a>
+    </div>
+
+    <header>
+        <div class="logo" onclick="location.href='#hero'">OUN</div>
+        <div class="menu-icon" onclick="toggleNav()">
+            <i class="fas fa-bars"></i>
+        </div>
+    </header>
+
+    <section class="hero" id="hero">
+        <div class="hero-content">
+            <h1 class="hero-title">
+                <span>ACTOR</span>
+                PARK<br>JE-WOO
+            </h1>
+            <div class="hero-info">
+                "스크린을 압도하는 절대적인 카리스마"<br>
+                대한민국을 대표하는 독보적인 존재감, 배우 박제우입니다.
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="about">
+        <h2 class="section-title">PROFILE</h2>
+        <div class="profile-detail">
+            <div class="detail-left">
+                <div class="detail-item">
+                    <strong>NAME</strong>
+                    <p>박제우 (Park Je-woo)</p>
+                </div>
+                <div class="detail-item">
+                    <strong>BIRTH</strong>
+                    <p>1989. 03. 11</p>
+                </div>
+                <div class="detail-item">
+                    <strong>BODY</strong>
+                    <p>193cm</p>
+                </div>
+                <div class="detail-item">
+                    <strong>DEBUT</strong>
+                    <p>2013 Drama '그의 계절'</p>
+                </div>
+            </div>
+            <div class="detail-right">
+                <div class="detail-item">
+                    <strong>BIOGRAPHY</strong>
+                    <p>
+                        깊이 있는 눈빛과 압도적인 피지컬로 데뷔와 동시에 대중을 사로잡은 배우.
+                        오랜 단역 생활을 거치며 쌓아올린 탄탄한 연기력은 그를 충무로의 믿고 보는 배우로 만들었습니다.
+                    </p>
+                    <p>
+                        어려웠던 유년 시절을 딛고 자수성가한 그는, 철저한 자기관리와 작품에 대한 완벽주의적 성향으로 유명합니다.
+                        어떤 배역이든 자신의 것으로 소화해내는 그의 연기 인생은 지금도 현재진행형입니다.
+                    </p>
+                </div>
+                <div class="detail-item">
+                    <strong>CHARACTERISTIC</strong>
+                    <p>#젠틀함 #수트핏 #자기관리_끝판왕 #애처가</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="theme-song" id="theme">
+        <div class="theme-overlay"></div>
+        <div class="theme-content">
+            <h2 class="section-title">OFFICIAL THEME</h2>
+            <div class="music-player">
+                <iframe src="https://www.youtube.com/embed/YK_FADNn72s" title="Park Je-woo Theme" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+            <p style="margin-top: 20px; color: #ccc;">Official Character Theme Song</p>
+        </div>
+    </section>
+
+    <section class="section" id="gallery">
+        <h2 class="section-title">GALLERY</h2>
+        <p style="text-align: center; margin-bottom: 30px; color: var(--muted-text);">Behind the Scenes & Still Cuts</p>
+        <div class="gallery-grid" id="character-gallery">
+            </div>
+    </section>
+
+    <section class="section" id="locations" style="background-color: #111;">
+        <h2 class="section-title">LOCATIONS</h2>
+        <p style="text-align: center; margin-bottom: 30px; color: var(--muted-text);">Park Je-woo's World</p>
+        <div class="gallery-grid" id="bg-gallery">
+            </div>
+    </section>
+
+    <section class="section" id="guide">
+        <h2 class="section-title">SYSTEM GUIDE & FAQ</h2>
+        
+        <div class="guide-box">
+            <h3>COMMAND LIST</h3>
+            <ul class="command-list">
+                <li><span class="cmd">!일기</span> 박제우의 일기 훔쳐보기</li>
+                <li><span class="cmd">!커뮤</span> (!커뮤니티) 반응 살펴보기</li>
+                <li><span class="cmd">!SNS</span> (!sns, !씬스타그램, !씬스타) SNS 확인</li>
+                <li><span class="cmd">!엔딩</span> 스토리를 끝내고 싶을 때</li>
+            </ul>
+            <br>
+            <h3>UTILITY COMMANDS</h3>
+            <ul class="command-list">
+                <li><span class="cmd">!요약</span> 10~20턴 사이에 사용 권장 (기억 정리)</li>
+                <li><span class="cmd">!디버그</span> 이미지 오류 시 사용 권장</li>
+                <li><span class="cmd">!사칭</span> 유저 사칭(유저의 대사 및 행동 묘사) 발생 시 사용 권장</li>
+            </ul>
+
+            <div class="warning-box">
+                <i class="fas fa-exclamation-triangle"></i> <strong>이미지 오류 및 유저 사칭 주의</strong><br><br>
+                보통 서버 상태가 좋지 않을 때 발생하며, 이 경우 해당 명령어(!사칭, !디버그)의 지침도 무시되는 경우가 많습니다.<br>
+                명령어 사용 후에도 오류가 지속된다면 <strong>반드시 채팅을 직접 수정해 주셔야만</strong> 다음 턴에 반복되지 않습니다.<br>
+                (수정을 안 하면 AI가 해도 된다고 인식하고 계속 사칭합니다.)
+            </div>
+        </div>
+
+        <div class="guide-box" id="faq">
+            <h3>FAQ</h3>
+            
+            <div class="faq-item">
+                <div class="faq-q">출력이 되다가 말아요</div>
+                <div class="faq-a">최대 출력량을 늘려주세요.</div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-q">OOC가 안 돼요</div>
+                <div class="faq-a">정상입니다. OOC라는 단어 대신 <strong>**내용**</strong>을 사용해 주세요.</div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-q">이미지 보관함에 이미지가 안 보여요</div>
+                <div class="faq-a">
+                    크랙이 제공하는 이미지는 50장으로 한정되어 있고, 배경과 캐릭터를 따로 불러오는 기능이 없어 부득이하게 외부 사이트를 이용해 이미지를 불러오는 형식을 사용했습니다.
+                    따라서 이미지 보관함에 이미지가 보이지 않는 것이 정상이며, 이미지는 본 캐릭터 소개 페이지에서 확인하실 수 있습니다.
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-q">계속 유저 사칭이 생겨요 / 잘못된 이미지가 떠요</div>
+                <div class="faq-a">
+                    <span class="cmd">!사칭</span>, <span class="cmd">!디버그</span> 명령어를 사용해 주세요. 단, 서버가 안 좋을 경우 해당 명령어도 무시하는 경우가 많습니다.
+                    그럴 때는 직접 채팅을 수정해 주세요. 이미지의 경우, 자유설정에 적힌 코드를 확인해 주세요.
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-q">이미지가 안 떠요</div>
+                <div class="faq-a">
+                    이미지 주소가 정확한지 확인해 주세요. 주소가 정확함에도 뜨지 않는다면, 해당 이미지를 불러오는 외부 사이트의 상태가 불안정할 수 있으니 잠시 기다려주세요.
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-q">더 자세한 설명이나 문제가 생겼어요</div>
+                <div class="faq-a">
+                    해당 스토리의 댓글이나 오픈카톡(익명 가능)으로 찾아와 주세요.<br>
+                    <a href="https://open.kakao.com/me/ssina" target="_blank" class="kakao-link">
+                        <i class="fas fa-comment"></i> 문의하기 (오픈카톡)
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div id="lightbox">
+        <span class="close-btn">&times;</span>
+        <img src="" alt="Full View">
+        <p id="lightbox-caption"></p>
+    </div>
+
+    <footer>
+        <div class="logo" style="margin-bottom: 20px;">OUN ENTERTAINMENT</div>
+        <p>Copyright © OUN Entertainment. All Rights Reserved.</p>
+        <p>This page is a fictional fan-creation profile.</p>
+    </footer>
+
+    <script>
+        // 1. 우클릭 및 저장 방지
+        document.addEventListener('contextmenu', event => event.preventDefault());
+        document.onkeydown = function(e) {
+            if(e.keyCode == 123) { return false; } // F12
+            if(e.ctrlKey && e.shiftKey && e.keyCode == 'I'.charCodeAt(0)){ return false; } 
+            if(e.ctrlKey && e.shiftKey && e.keyCode == 'C'.charCodeAt(0)){ return false; } 
+            if(e.ctrlKey && e.shiftKey && e.keyCode == 'J'.charCodeAt(0)){ return false; } 
+            if(e.ctrlKey && e.keyCode == 'U'.charCodeAt(0)){ return false; } 
+        }
+
+        // 2. 로딩 화면 처리
+        window.onload = function() {
+            const loader = document.getElementById('loader');
+            setTimeout(() => {
+                loader.style.opacity = '0';
+                setTimeout(() => {
+                    loader.style.display = 'none';
+                }, 1000);
+            }, 1500); 
+        }
+
+        // 3. 네비게이션 토글 기능
+        function toggleNav() {
+            const nav = document.getElementById('nav-overlay');
+            nav.classList.toggle('active');
+        }
+
+        // 4. 이미지 데이터 설정
+        const restrictedImages = [23, 24, 25, 26, 27, 46, 47, 48];
+        const locationMap = {
+            'a': '집 (낮)', 'b': '집 (밤)',
+            'c': '바다 (낮)', 'd': '바다 (밤)',
+            'e': '야외 (낮)', 'f': '야외 (밤)',
+            'g': '번화가 (낮)', 'h': '번화가 (밤)',
+            'i': '골목 (낮)', 'j': '골목 (밤)',
+            'k': 'OUN 엔터 사무실 (낮)', 'l': 'OUN 엔터 사무실 (밤)',
+            'm': 'OUN 엔터테인먼트 앞',
+            'n': '백화점/쇼핑몰 앞 (낮)', 'o': '백화점/쇼핑몰 앞 (밤)',
+            'p': '백화점/쇼핑몰 복도', 'q': '백화점/쇼핑몰 음식코너',
+            'r': '옷가게', 's': '편의점/마트',
+            't': '놀이동산 (낮)', 'u': '놀이동산 (밤)',
+            'v': '수영장', 'w': '카페',
+            'x': '음식점',
+            'y': '숙박업소 (로비/복도)', 'z': '숙박업소 (방 안)'
+        };
+
+        const charGallery = document.getElementById('character-gallery');
+        const bgGallery = document.getElementById('bg-gallery');
+        const lightbox = document.getElementById('lightbox');
+        const lightboxImg = lightbox.querySelector('img');
+        const lightboxCaption = document.getElementById('lightbox-caption');
+        const closeBtn = document.querySelector('.close-btn');
+
+        // 캐릭터 갤러리 생성 (1~48)
+        for (let i = 1; i <= 48; i++) {
+            const wrapper = document.createElement('div');
+            wrapper.className = 'gallery-item';
+            
+            const img = document.createElement('img');
+            img.src = `https://raw.githubusercontent.com/si2nna/jeu/refs/heads/main/${i}.png`;
+            img.alt = `Character Still ${i}`;
+            img.loading = "lazy";
+
+            if (restrictedImages.includes(i)) {
+                wrapper.classList.add('restricted');
+                wrapper.onclick = () => {
+                    if (confirm('성인 인증이 필요한 이미지입니다. 보시겠습니까? (극중 설정)')) {
+                        openLightbox(img.src, "Secret Cut (19+)");
+                    }
+                };
+            } else {
+                wrapper.onclick = () => openLightbox(img.src, "");
+            }
+
+            wrapper.appendChild(img);
+            charGallery.appendChild(wrapper);
+        }
+
+        // 배경 갤러리 생성 (a~z)
+        const alphabets = 'abcdefghijklmnopqrstuvwxyz'.split('');
+        alphabets.forEach(char => {
+            const wrapper = document.createElement('div');
+            wrapper.className = 'gallery-item';
+
+            const img = document.createElement('img');
+            img.src = `https://raw.githubusercontent.com/si2nna/jeu/refs/heads/main/${char}.png`;
+            img.alt = `Location ${char}`;
+            img.loading = "lazy";
+
+            const caption = document.createElement('div');
+            caption.className = 'bg-caption';
+            caption.innerText = locationMap[char] || 'Unknown Location';
+
+            wrapper.onclick = () => openLightbox(img.src, locationMap[char]);
+
+            wrapper.appendChild(img);
+            wrapper.appendChild(caption);
+            bgGallery.appendChild(wrapper);
+        });
+
+        // 라이트박스 함수
+        function openLightbox(src, captionText) {
+            lightboxImg.src = src;
+            lightboxCaption.innerText = captionText || "";
+            lightbox.style.display = 'flex';
+        }
+
+        closeBtn.onclick = () => lightbox.style.display = 'none';
+        lightbox.onclick = (e) => {
+            if (e.target === lightbox) lightbox.style.display = 'none';
+        }
+    </script>
+</body>
+</html>
